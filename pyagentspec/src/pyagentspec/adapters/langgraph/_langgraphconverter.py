@@ -72,6 +72,7 @@ from pyagentspec.flows.nodes import MapNode as AgentSpecMapNode
 from pyagentspec.flows.nodes import OutputMessageNode as AgentSpecOutputMessageNode
 from pyagentspec.flows.nodes import StartNode as AgentSpecStartNode
 from pyagentspec.flows.nodes import ToolNode as AgentSpecToolNode
+from pyagentspec.llms.databricksconfig import DatabricksConfig
 from pyagentspec.llms.llmconfig import LlmConfig as AgentSpecLlmConfig
 from pyagentspec.llms.ollamaconfig import OllamaConfig
 from pyagentspec.llms.openaicompatibleconfig import OpenAIAPIType, OpenAiCompatibleConfig
@@ -1196,7 +1197,17 @@ class AgentSpecToLangGraphConverter:
             AgentSpecLlmCallbackHandler(llm_config=llm_config),
         ]
 
-        if isinstance(llm_config, VllmConfig):
+        if isinstance(llm_config, DatabricksConfig):
+            from databricks_langchain import ChatDatabricks
+
+            return ChatDatabricks(
+                endpoint=llm_config.endpoint,
+                target_uri="databricks",
+                api_token=llm_config.api_key if llm_config.api_key else None,
+                callbacks=callbacks,
+                **generation_config,
+            )
+        elif isinstance(llm_config, VllmConfig):
             from langchain_openai import ChatOpenAI
 
             return ChatOpenAI(

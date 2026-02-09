@@ -28,6 +28,7 @@ from pyagentspec.component import Component as AgentSpecComponent
 from pyagentspec.llms import LlmConfig as AgentSpecLlmConfig
 from pyagentspec.llms import OllamaConfig as AgentSpecOllamaConfig
 from pyagentspec.llms import OpenAiCompatibleConfig as AgentSpecOpenAiCompatibleConfig
+from pyagentspec.llms import DatabricksConfig as AgentSpecDatabricksConfig
 from pyagentspec.llms import OpenAiConfig as AgentSpecOpenAiConfig
 from pyagentspec.llms.openaicompatibleconfig import OpenAIAPIType as AgentSpecOpenAIAPIType
 from pyagentspec.mcp import MCPTool as AgentSpecMCPTool
@@ -137,6 +138,18 @@ class LangGraphToAgentSpecConverter:
         """
         Convert a LangChain BaseChatModel into the closest Agent Spec LLM config.
         """
+        try:
+            from databricks_langchain import ChatDatabricks
+
+            if isinstance(model, ChatDatabricks):
+                return AgentSpecDatabricksConfig(
+                    name=model.endpoint,
+                    endpoint=model.endpoint,
+                    model_id=model.endpoint,
+                )
+        except ImportError:
+            pass
+
         if isinstance(model, langchain_ollama.ChatOllama):
             return AgentSpecOllamaConfig(
                 name=model.model,
