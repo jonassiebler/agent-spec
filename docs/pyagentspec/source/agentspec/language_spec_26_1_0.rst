@@ -635,6 +635,20 @@ so using this API type may lead to unexpected behavior.
    class OllamaConfig(OpenAiCompatibleConfig):
      pass
 
+Databricks
+''''''''''
+
+Used to indicate LLMs served through `Databricks Foundation Model APIs <https://docs.databricks.com/en/machine-learning/foundation-models/index.html>`_.
+Requires specifying the ``endpoint`` of the Databricks model serving endpoint and the ``model_id``.
+An optional ``api_key`` (Databricks personal access token) can also be provided.
+
+.. code-block:: python
+
+   class DatabricksConfig(LlmConfig):
+     endpoint: str
+     model_id: str
+     api_key: SensitiveField[Optional[str]] = None
+
 
 OpenAI
 ^^^^^^

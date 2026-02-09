@@ -182,6 +182,16 @@
         }
       ]
     },
+    "DatabricksConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseDatabricksConfig"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
     "Datastore": {
       "anyOf": [
         {
@@ -2308,6 +2318,89 @@
       "type": "object",
       "x-abstract-component": false
     },
+    "BaseDatabricksConfig": {
+      "additionalProperties": false,
+      "description": "Class to configure a connection to a Databricks-hosted LLM.\n\nRequires to specify the endpoint of the Databricks workspace\nand the identity of the model to use.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Metadata"
+        },
+        "default_generation_parameters": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/LlmGenerationConfig"
+            }
+          ],
+          "default": null
+        },
+        "endpoint": {
+          "title": "Endpoint",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "api_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api Key"
+        },
+        "$referenced_components": {
+          "$ref": "#/$defs/ReferencedComponents"
+        },
+        "component_type": {
+          "const": "DatabricksConfig"
+        }
+      },
+      "required": [
+        "endpoint",
+        "model_id",
+        "name"
+      ],
+      "title": "DatabricksConfig",
+      "type": "object",
+      "x-abstract-component": false
+    },
     "BaseDatastore": {
       "anyOf": [
         {
@@ -2779,6 +2872,9 @@
     },
     "BaseLlmConfig": {
       "anyOf": [
+        {
+          "$ref": "#/$defs/DatabricksConfig"
+        },
         {
           "$ref": "#/$defs/OciGenAiConfig"
         },
@@ -6290,6 +6386,9 @@
             "$ref": "#/$defs/BaseDataFlowEdge"
           },
           {
+            "$ref": "#/$defs/BaseDatabricksConfig"
+          },
+          {
             "$ref": "#/$defs/BaseDatastore"
           },
           {
@@ -6719,6 +6818,21 @@
       "anyOf": [
         {
           "$ref": "#/$defs/BaseDataFlowEdge"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
+    "VersionedDatabricksConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseDatabricksConfig"
         },
         {
           "$ref": "#/$defs/ComponentReference"
@@ -7536,6 +7650,9 @@
     },
     {
       "$ref": "#/$defs/VersionedDataFlowEdge"
+    },
+    {
+      "$ref": "#/$defs/VersionedDatabricksConfig"
     },
     {
       "$ref": "#/$defs/VersionedDatastore"
