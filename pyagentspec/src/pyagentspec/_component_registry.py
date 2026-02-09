@@ -43,6 +43,7 @@ from pyagentspec.flows.nodes import (
     ToolNode,
 )
 from pyagentspec.llms import (
+    DatabricksConfig,
     OciGenAiConfig,
     OllamaConfig,
     OpenAiCompatibleConfig,
@@ -96,6 +97,7 @@ BUILTIN_CLASS_MAP: Mapping[str, type[Component]] = {
     "ClientTool": ClientTool,
     "BuiltinTool": BuiltinTool,
     "ControlFlowEdge": ControlFlowEdge,
+    "DatabricksConfig": DatabricksConfig,
     "DataFlowEdge": DataFlowEdge,
     "Datastore": Datastore,
     "EndNode": EndNode,
