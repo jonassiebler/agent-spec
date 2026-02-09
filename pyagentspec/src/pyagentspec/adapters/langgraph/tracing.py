@@ -549,10 +549,14 @@ class AgentSpecToolCallbackHandler(AgentSpecCallbackHandler):
         # get run_id and tool config
         run_id_str = str(run_id)
         # instead of the real tool_call_id, we use the run_id to correlate between tool request and tool result
+        try:
+            parsed_inputs = ast.literal_eval(input_str) if isinstance(input_str, str) else input_str
+        except (SyntaxError, ValueError):
+            parsed_inputs = {"raw_input": str(input_str)}
         request_event = AgentSpecToolExecutionRequest(
             request_id=run_id_str,
             tool=self.tool,
-            inputs=ast.literal_eval(input_str) if isinstance(input_str, str) else input_str,
+            inputs=parsed_inputs,
         )
         # starting a tool span for this tool
         span_name = f"ToolExecution[{self.tool.name}]"
@@ -630,10 +634,16 @@ class AgentSpecToolCallbackHandler(AgentSpecCallbackHandler):
         parent_run_id: Optional[UUID] = None,
         **kwargs: Any,
     ) -> None:
-        try:
-            self.on_tool_end(output=None, run_id=run_id, parent_run_id=parent_run_id)
-        finally:
-            raise error
+        run_id_str = str(run_id)
+        tool_span = self.agentspec_spans_registry.pop(run_id_str, None)
+        if isinstance(tool_span, AgentSpecToolExecutionSpan):
+            response_event = AgentSpecToolExecutionResponse(
+                request_id=run_id_str,
+                tool=tool_span.tool,
+                outputs={"error": str(error)},
+            )
+            self._add_event(run_id_str, tool_span, response_event)
+            self._end_span(run_id_str, tool_span)
 
     async def on_tool_start_async(
         self,
@@ -646,10 +656,14 @@ class AgentSpecToolCallbackHandler(AgentSpecCallbackHandler):
     ) -> Any:
 
         run_id_str = str(run_id)
+        try:
+            parsed_inputs = ast.literal_eval(input_str) if isinstance(input_str, str) else input_str
+        except (SyntaxError, ValueError):
+            parsed_inputs = {"raw_input": str(input_str)}
         request_event = AgentSpecToolExecutionRequest(
             request_id=run_id_str,
             tool=self.tool,
-            inputs=ast.literal_eval(input_str) if isinstance(input_str, str) else input_str,
+            inputs=parsed_inputs,
         )
         span_name = f"ToolExecution[{self.tool.name}]"
         tool_span = AgentSpecToolExecutionSpan(name=span_name, tool=self.tool)
@@ -709,10 +723,16 @@ class AgentSpecToolCallbackHandler(AgentSpecCallbackHandler):
         parent_run_id: Optional[UUID] = None,
         **kwargs: Any,
     ) -> None:
-        try:
-            await self.on_tool_end_async(output=None, run_id=run_id, parent_run_id=parent_run_id)
-        finally:
-            raise error
+        run_id_str = str(run_id)
+        tool_span = self.agentspec_spans_registry.pop(run_id_str, None)
+        if isinstance(tool_span, AgentSpecToolExecutionSpan):
+            response_event = AgentSpecToolExecutionResponse(
+                request_id=run_id_str,
+                tool=tool_span.tool,
+                outputs={"error": str(error)},
+            )
+            await self._add_event_async(run_id_str, tool_span, response_event)
+            await self._end_span_async(run_id_str, tool_span)
 
 
 def _ensure_string(obj: Any) -> str:
